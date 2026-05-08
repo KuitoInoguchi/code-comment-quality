@@ -23,8 +23,50 @@ def mock_llm_call(code, comment):
     
     Reply ONLY with a single character A, B, C, or D.
     """
-    # TODO: Replace the following logic with actual API request
+    # =================================================================
+    # 真实的大模型 API 调用逻辑
+    # 请先在终端安装依赖：pip install openai
+    # =================================================================
+    from openai import OpenAI
+    import time
     import random
+
+    # 请在这里填入你申请到的 API Key
+    # 如果使用国内大模型（比如 Kimi, DeepSeek, 智谱等），请修改 base_url
+    # 例如 DeepSeek: base_url="https://api.deepseek.com/v1"
+    API_KEY = "sk-xxxxxxxxxxxxxxxxxxxxxxxx" 
+    BASE_URL = "https://api.openai.com/v1" # 默认 OpenAI 地址
+    MODEL_NAME = "gpt-3.5-turbo"           # 替换为你使用的模型名字（如 "deepseek-chat"）
+
+    client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+
+    max_retries = 3
+    for attempt in range(max_retries):
+        try:
+            response = client.chat.completions.create(
+                model=MODEL_NAME,
+                messages=[
+                    {"role": "system", "content": "You are a helpful assistant."},
+                    {"role": "user", "content": prompt}
+                ],
+                temperature=0.1,
+                max_tokens=10
+            )
+            # 提取返回的第一个字符 (A/B/C/D)
+            result = response.choices[0].message.content.strip().upper()
+            
+            # 简单校验，确保返回的是 ABCD 之一
+            for char in result:
+                if char in ['A', 'B', 'C', 'D']:
+                    return char
+            
+            return 'C' # 如果大模型乱回答，默认给个 C
+            
+        except Exception as e:
+            print(f"API调用失败 (尝试 {attempt+1}/{max_retries}): {e}")
+            time.sleep(2) # 失败后稍微等一下再试
+            
+    # 如果全失败了，为了不让程序崩溃，随机返回一个
     return random.choice(['A', 'B', 'C', 'D'])
 
 def main():
