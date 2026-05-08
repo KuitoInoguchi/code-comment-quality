@@ -60,7 +60,7 @@ def main():
             'code': code,
             'comment': comment,
             'label': label,
-            'original_url': item.get('url', '')
+            'original_url': item.get('func_code_url', '')
         })
         
     df = pd.DataFrame(results)

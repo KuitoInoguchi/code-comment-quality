@@ -11,7 +11,7 @@ def clean_docstring(text):
     return text.strip()
 
 def is_valid_pair(example):
-    docstring = example.get('func_docstring', '')
+    docstring = example.get('func_documentation_string', '')
     if not docstring:
         return False
     # Check if docstring has at least 3 words
@@ -39,7 +39,7 @@ def main():
     cleaned_dataset = dataset.filter(is_valid_pair)
     
     def map_clean(example):
-        example['cleaned_docstring'] = clean_docstring(example['func_docstring'])
+        example['cleaned_docstring'] = clean_docstring(example['func_documentation_string'])
         return example
         
     cleaned_dataset = cleaned_dataset.map(map_clean)
